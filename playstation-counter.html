@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>عداد البلايستيشن</title>
+<style>
+  :root { --bg:#0b1220; --card:#111b2e; --line:#26344d; --txt:#eef2f7; --mut:#8a9ab3; --teal:#3ecfb2; --green:#5ad78e; --blue:#5b9cff; --red:#f87171; --amber:#fbbf24; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; padding:16px 14px 40px; max-width:640px; margin-inline:auto; }
+  h1 { font-size:26px; margin:6px 0 14px; text-align: center; }
+  .stats { display:flex; justify-content:space-between; gap:8px; padding-bottom:14px; border-bottom:1px solid var(--line); margin-bottom:16px; }
+  .stats div { display:flex; flex-direction:column; gap:2px; align-items: center; }
+  .stats span { color:var(--mut); font-size:14px; }
+  .stats b { font-size:24px; }
+  #banner { position:sticky; top:0; z-index:10; }
+  .alert { background:var(--amber); color:#241a00; padding:12px 14px; border-radius:12px; margin-bottom:8px; font-weight:700; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .alert button { background:#241a00; color:#fff; border:0; border-radius:8px; padding:6px 12px; font-size:14px; cursor: pointer; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; margin-bottom:14px; }
+  .card.run { border-color:var(--blue); }
+  .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .top b { font-size:20px; }
+  .badge { border:1px solid var(--teal); color:var(--teal); border-radius:8px; padding:3px 12px; font-size:14px; background:transparent; cursor:pointer; }
+  .badge.ps4 { border-color:var(--blue); color:var(--blue); }
+  .seg { display:flex; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .seg button { flex:1; padding:12px 6px; font-size:15px; background:transparent; color:var(--txt); border:0; cursor:pointer; }
+  .seg button.on { background:var(--teal); color:#06231d; font-weight:700; }
+  .lbl { color:var(--mut); font-size:14px; margin:12px 0 6px; }
+  .chips { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .chip { border:1px solid var(--line); background:transparent; color:var(--txt); border-radius:20px; padding:8px 14px; font-size:14px; cursor:pointer; }
+  .chip.on { border-color:var(--teal); color:var(--teal); }
+  input { background:#0a111f; color:var(--txt); border:1px solid var(--line); border-radius:10px; padding:10px; font-size:15px; width:100%; font-family:inherit; }
+  .chips input { width:80px; text-align: center; }
+  .orderrow { display:flex; gap:8px; align-items:center; margin-top: 8px; }
+  .orderrow input { flex:1; min-width:0; }
+  .ghost { border:1px solid var(--line); background:transparent; color:var(--txt); border-radius:20px; padding:9px 12px; font-size:14px; cursor:pointer; white-space:nowrap; }
+  .oitem { display:flex; justify-content:space-between; align-items:center; gap: 8px; padding:6px 0; font-size:14px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .oitem input { padding: 6px 8px; font-size: 14px; }
+  .oitem button { background:transparent; border:0; color:var(--red); font-size:16px; cursor: pointer; }
+  .field { width:100%; }
+  .big { width:100%; padding:14px; border:0; border-radius:12px; font-size:18px; font-weight:700; cursor:pointer; margin-top:14px; }
+  .go { background:var(--green); color:#04210f; }
+  .stop { background:var(--red); color:#2a0505; }
+  .timer { font-size:42px; font-weight:700; text-align:center; letter-spacing:1px; direction:ltr; margin:6px 0 2px; font-variant-numeric: tabular-nums; }
+  .sub { text-align:center; color:var(--mut); font-size:13px; margin-bottom: 4px; }
+  .sumrow { display:flex; justify-content:space-between; margin-top:6px; font-size:15px; color:var(--mut); }
+  .sumrow b { color:var(--txt); }
+  .tot { font-size:24px; color:var(--green) !important; }
+  h2 { font-size:16px; margin:24px 0 10px; }
+  .log { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:10px; }
+  .log .r { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .log .r + .r { margin-top:8px; }
+  .log input[type=time] { width:auto; flex:1; background: #0a111f; border: 1px solid var(--line); color: var(--txt); border-radius: 6px; padding: 4px; }
+  .log .del { background:transparent; border:0; color:var(--red); font-size:18px; cursor: pointer; }
+  .small { color:var(--mut); font-size:12px; }
+  .foot { margin-top:24px; text-align:center; }
+  .foot button { background:transparent; border:1px solid var(--line); color:var(--mut); padding:10px 16px; border-radius:10px; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>عداد البلايستيشن</h1>
+<div class="stats">
+  <div><span>شغال دلوقتي</span><b id="stRun">0 / 9</b></div>
+  <div><span>جاري</span><b id="stLive">0 ج</b></div>
+  <div><span>إجمالي النهارده</span><b id="stDay">0 ج</b></div>
+</div>
+<div id="banner"></div>
+<div id="devs"></div>
+
+<h2>سجل النهارده (تقدر تعدل الأوقات)</h2>
+<div id="log"></div>
+
+<h2>مبالغ منفصلة</h2>
+<div class="card">
+  <div id="extras"></div>
+  <div class="orderrow">
+    <input id="exName" placeholder="الوصف (اختياري)">
+    <input id="exAmt" type="number" inputmode="decimal" placeholder="مبلغ">
+    <button class="ghost" data-act="addextra">+ إضافة</button>
+  </div>
+</div>
+
+<div class="foot"><button data-act="resetday">بدء يوم جديد (مسح السجل)</button></div>
+
+<script>
+const prices = {
+  low:  { single: 25, multi: 35 },
+  high: { single: 40, multi: 50 }
+};
+const N = 9;
+const KEY = "ps_counter_v5";
+const rate = (n, mode) => (n <= 5 ? prices.low : prices.high)[mode === "multi" ? "multi" : "single"];
+
+// تحميل آمن: نفضّل v5، ونرجع إلى v4 إذا كانت v5 غير موجودة أو غير صالحة.
+const OLD_KEY = "ps_counter_v4";
+let S = { dev: {}, log: [], extras: [] };
+let storageWarning = "";
+function validState(x) {
+  return !!x && typeof x === "object" && x.dev &&
+    typeof x.dev === "object" && !Array.isArray(x.dev);
+}
+try {
+  let currentRaw = localStorage.getItem(KEY);
+  let oldRaw = localStorage.getItem(OLD_KEY);
+  let loaded = null;
+  if (currentRaw) {
+    try {
+      const current = JSON.parse(currentRaw);
+      if (validState(current)) loaded = current;
+    } catch (_) {}
+  }
+  if (!loaded && oldRaw) {
+    try {
+      const previous = JSON.parse(oldRaw);
+      if (validState(previous)) {
+        loaded = previous;
+        // ترحيل نسخة مستقلة إلى v5، مع إبقاء v4 كما هي كنسخة احتياطية.
+        localStorage.setItem(KEY, JSON.stringify(previous));
+      }
+    } catch (_) {}
+  }
+  if (loaded) {
+    S = {
+      ...loaded,
+      dev: loaded.dev,
+      log: Array.isArray(loaded.log) ? loaded.log : [],
+      extras: Array.isArray(loaded.extras) ? loaded.extras : []
+    };
+    for (let n = 1; n <= N; n++) {
+      const d = S.dev[n];
+      if (d && typeof d === "object" && !Array.isArray(d)) {
+        if (!Array.isArray(d.orders)) d.orders = [];
+        if (d.nameDraft === undefined) d.nameDraft = "";
+        if (d.amtDraft === undefined) d.amtDraft = "";
+        if (d.startInput === undefined) d.startInput = "";
+      }
+    }
+  }
+} catch (e) {
+  storageWarning = "تعذر الوصول للتخزين المحلي. لا تمسح بيانات المتصفح، وصدّر نسخة احتياطية إذا كانت البيانات ظاهرة.";
+}
+const save = () => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(S));
+    storageWarning = "";
+    return true;
+  } catch (e) {
+    storageWarning = "فشل حفظ البيانات على هذا الجهاز (قد تكون مساحة التخزين ممتلئة أو التخزين محظوراً). لا تغلق الصفحة قبل أخذ نسخة احتياطية.";
+    showStorageWarning();
+    return false;
+  }
+};
+function showStorageWarning() {
+  const banner = document.getElementById("banner");
+  if (!banner || !storageWarning || banner.querySelector("[data-storage-warning]")) return;
+  const el = document.createElement("div");
+  el.className = "alert";
+  el.dataset.storageWarning = "1";
+  el.innerHTML = "<span>" + esc(storageWarning) + "</span><button type='button'>تمام</button>";
+  el.querySelector("button").onclick = () => el.remove();
+  banner.prepend(el);
+}
+
+function D(n) {
+  if (!S.dev[n]) S.dev[n] = {
+    type: n === 1 ? "PS5" : "PS4",
+    mode: "single",
+    alert: 0,
+    orders: [],
+    advance: 0,
+    nameDraft: "",
+    amtDraft: "",
+    startInput: "",
+    start: null,
+    alerted: false,
+    advAlerted: false
+  };
+  return S.dev[n];
+}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const pad = x => String(x).padStart(2, "0");
+const hms = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor(s % 3600 / 60)) + ":" + pad(s % 60); };
+const hm = ts => { const d = new Date(ts); return pad(d.getHours()) + ":" + pad(d.getMinutes()); };
+const sum = arr => arr.reduce((a, o) => a + (Number(o.amount) || 0), 0);
+const timeCost = (ms, r) => Math.round(ms / 60000 * r / 60);
+function applyTime(base, v) { const [h, m] = v.split(":").map(Number); const d = new Date(base); d.setHours(h, m, 0, 0); return d.getTime(); }
+function fmtDur(ms) { const m = Math.round(ms / 60000); return Math.floor(m / 60) + " س و " + (m % 60) + " د"; }
+
+function calc(n, ms) {
+  const d = D(n), t = timeCost(ms, rate(n, d.mode)), o = sum(d.orders);
+  return { time: t, orders: o, total: t + o };
+}
+function logTotal(e) { return timeCost(e.end - e.start, e.rate) + sum(e.orders); }
+
+let audioCtx = null;
+function ensureAudio() { try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); if (audioCtx.state === "suspended") audioCtx.resume(); } catch (e) {} }
+function beep() {
+  try {
+    ensureAudio();
+    [0, 0.35, 0.7].forEach(t => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0.25, audioCtx.currentTime + t);
+      o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + 0.2);
+    });
+  } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate([300, 150, 300, 150, 300]); } catch (e) {}
+}
+function notify(msg) {
+  const el = document.createElement("div");
+  el.className = "alert";
+  el.innerHTML = "<span>" + esc(msg) + "</span><button>تمام</button>";
+  el.querySelector("button").onclick = () => el.remove();
+  document.getElementById("banner").appendChild(el);
+  beep();
+}
+
+function renderDev(n) {
+  const d = D(n), run = !!d.start, r = rate(n, d.mode);
+  const ordersHtml = d.orders.map((o, i) =>
+    '<div class="oitem">' +
+    '<input type="text" placeholder="اسم الطلب" data-act="editorder" data-n="' + n + '" data-i="' + i + '" data-field="name" value="' + esc(o.name || "طلب") + '" style="flex:2">' +
+    '<input type="number" inputmode="decimal" placeholder="0" data-act="editorder" data-n="' + n + '" data-i="' + i + '" data-field="amount" value="' + (Number(o.amount) || 0) + '" style="flex:1; width:80px">' +
+    '<button data-act="delorder" data-n="' + n + '" data-i="' + i + '">✕</button></div>').join("");
+
+  const preset = [0, 30, 60, 90].includes(d.alert);
+  const chips = [[0, "بدون"], [30, "30 د"], [60, "60 د"], [90, "90 د"]].map(c =>
+    '<button class="chip' + (d.alert === c[0] ? " on" : "") + '" data-act="alert" data-n="' + n + '" data-v="' + c[0] + '">' + c[1] + "</button>").join("") +
+    '<input type="number" inputmode="numeric" placeholder="دقيقة" data-f="alertCustom" data-n="' + n + '" value="' + (preset ? "" : d.alert) + '">';
+
+  const orderForm =
+    '<div class="lbl">إضافة طلب</div>' +
+    '<div class="orderrow">' +
+    '<input type="text" data-f="nameDraft" data-n="' + n + '" placeholder="اسم الطلب (اختياري)" value="' + esc(d.nameDraft || "") + '">' +
+    '<input type="number" data-f="amtDraft" data-n="' + n + '" inputmode="decimal" placeholder="مبلغ (اختياري)" style="width:110px" value="' + esc(d.amtDraft || "") + '">' +
+    '<button class="ghost" data-act="addorder" data-n="' + n + '">+ إضافة</button>' +
+    '</div>' +
+    (d.orders.length ? '<div class="lbl">الطلبات المسجلة (' + sum(d.orders) + ' ج)</div>' + ordersHtml : "");
+
+  let body;
+  if (!run) {
+    body =
+      '<div class="lbl">نبهني بعد</div><div class="chips">' + chips + "</div>" + orderForm +
+      '<div class="lbl">بدأ الساعة (اتركه فاضي = دلوقتي)</div>' +
+      '<input class="field" type="time" data-f="startInput" data-n="' + n + '" value="' + esc(d.startInput || "") + '">' +
+      '<div class="lbl">ادفع مقدماً (جنيه) وهقسمهم على الوقت</div>' +
+      '<input class="field" type="number" inputmode="decimal" placeholder="مثلاً 30" data-f="advance" data-n="' + n + '" value="' + (d.advance || "") + '">' +
+      '<button class="big go" data-act="start" data-n="' + n + '">ابدأ</button>';
+  } else {
+    body =
+      '<div class="timer" id="tm' + n + '">00:00:00</div>' +
+      '<div class="sub">بدأ الساعة</div>' +
+      '<div style="text-align:center;margin-top:6px"><input class="field" style="width:50%" type="time" data-act="editstart" data-n="' + n + '" value="' + hm(d.start) + '"></div>' +
+      '<div class="sumrow"><span>سعر الوقت</span><b id="co' + n + '">0 ج</b></div>' +
+      '<div class="sumrow"><span>الطلبات</span><b id="od' + n + '">' + sum(d.orders) + " ج</b><" + "/div>" +
+      (d.advance ? '<div class="sumrow"><span>مدفوع مقدماً ' + d.advance + ' ج (يكفي لحد ' + hm(d.start + d.advance / r * 3600000) + ')</span></div>' +
+                   '<div class="sumrow"><span>المتبقي عليه</span><b id="rem' + n + '">0 ج</b></div>' : "") +
+      '<div class="sumrow"><span>الإجمالي</span><b class="tot" id="tt' + n + '">0 ج</b></div>' +
+      '<div class="lbl">نبهني بعد</div><div class="chips">' + chips + "</div>" + orderForm +
+      '<button class="big stop" data-act="stop" data-n="' + n + '">إيقاف وحساب</button>';
+  }
+  return '<div class="card' + (run ? " run" : "") + '">' +
+    '<div class="top"><b>جهاز ' + n + '</b><button class="badge ' + d.type.toLowerCase() + '" data-act="type" data-n="' + n + '">' + d.type + "</button></div>" +
+    '<div class="seg"><button class="' + (d.mode !== "multi" ? "on" : "") + '" data-act="mode" data-n="' + n + '" data-v="single">فردي · ' + rate(n, "single") + ' ج</button>' +
+    '<button class="' + (d.mode === "multi" ? "on" : "") + '" data-act="mode" data-n="' + n + '" data-v="multi">مالتي · ' + rate(n, "multi") + " ج</button></div>" +
+    '<div class="lbl">سعر الساعة: ' + r + " ج</div>" + body + "</div>";
+}
+
+function renderLog() {
+  const el = document.getElementById("log");
+  if (!S.log.length) { el.innerHTML = '<div class="small">مفيش جلسات خلصت لسه.</div>'; return; }
+  el.innerHTML = S.log.slice().reverse().map(e =>
+    '<div class="log"><div class="r"><b>جهاز ' + e.n + " · " + e.type + " · " + (e.mode === "multi" ? "مالتي" : "فردي") + '</b>' +
+    '<button class="del" data-act="dellog" data-id="' + e.id + '">🗑</button></div>' +
+    '<div class="r"><span class="small">من</span><input type="time" data-act="logstart" data-id="' + e.id + '" value="' + hm(e.start) + '">' +
+    '<span class="small">إلى</span><input type="time" data-act="logend" data-id="' + e.id + '" value="' + hm(e.end) + '"></div>' +
+    '<div class="r"><span class="small">' + fmtDur(e.end - e.start) + " · سعر الساعة " + e.rate + (e.orders.length ? " · طلبات " + sum(e.orders) : "") +
+    '</span><b style="color:var(--green);font-size:18px">' + logTotal(e) + " ج</b></div></div>").join("");
+}
+
+function renderExtras() {
+  document.getElementById("extras").innerHTML = S.extras.map((x, i) =>
+    '<div class="oitem"><span>' + esc(x.name || "مبلغ") + " — " + (Number(x.amount) || 0) + ' ج</span><button data-act="delextra" data-i="' + i + '">✕</button></div>').join("");
+}
+
+function render() {
+  document.getElementById("devs").innerHTML = Array.from({ length: N }, (_, i) => renderDev(i + 1)).join("");
+  renderLog(); renderExtras(); tick();
+}
+
+const setText = (id, t) => { const e = document.getElementById(id); if (e) e.textContent = t; };
+
+function tick() {
+  const now = Date.now();
+  let run = 0, live = 0;
+  for (let n = 1; n <= N; n++) {
+    const d = D(n);
+    if (!d.start) continue;
+    run++;
+    const ms = now - d.start, c = calc(n, ms);
+    live += c.total;
+    setText("tm" + n, hms(ms));
+    setText("co" + n, c.time + " ج");
+    setText("od" + n, c.orders + " ج");
+    setText("tt" + n, c.total + " ج");
+    if (d.advance) setText("rem" + n, Math.max(0, c.total - d.advance) + " ج");
+    if (d.alert > 0 && !d.alerted && ms >= d.alert * 60000) { d.alerted = true; save(); notify("جهاز " + n + ": عدّى " + d.alert + " دقيقة"); }
+    if (d.advance > 0 && !d.advAlerted && ms >= d.advance / rate(n, d.mode) * 3600000) { d.advAlerted = true; save(); notify("جهاز " + n + ": الفلوس المدفوعة مقدماً خلصت"); }
+  }
+  const done = S.log.reduce((a, e) => a + logTotal(e), 0) + sum(S.extras);
+  setText("stRun", run + " / " + N);
+  setText("stLive", live + " ج");
+  setText("stDay", (done + live) + " ج");
+}
+
+document.addEventListener("input", e => {
+  const el = e.target, f = el.dataset.f, n = el.dataset.n;
+  if (!f || !n) return;
+  const d = D(n);
+  if (f === "alertCustom") { d.alert = Math.max(0, parseInt(el.value) || 0); d.alerted = false; }
+  else if (f === "advance") { d.advance = parseFloat(el.value) || 0; d.advAlerted = false; }
+  else d[f] = el.value;
+  save();
+});
+
+document.addEventListener("change", e => {
+  const el = e.target, act = el.dataset.act, n = el.dataset.n, i = el.dataset.i;
+  if (!act) return;
+
+  if (act === "editorder") {
+    const d = D(n);
+    if (d.orders[i]) {
+      const field = el.dataset.field;
+      d.orders[i][field] = field === "amount" ? (parseFloat(el.value) || 0) : el.value;
+      save();
+      tick();
+    }
+    return;
+  }
+
+  if (!el.value) return;
+  if (act === "editstart") {
+    const d = D(n);
+    let ts = applyTime(d.start, el.value);
+    if (ts > Date.now()) ts -= 864e5;
+    d.start = ts; d.alerted = false; d.advAlerted = false; save(); render();
+  }
+  if (act === "logstart" || act === "logend") {
+    const x = S.log.find(l => l.id === el.dataset.id);
+    if (!x) return;
+    if (act === "logstart") { let s = applyTime(x.start, el.value); if (s > x.end) s -= 864e5; x.start = s; }
+    else { let t = applyTime(x.end, el.value); if (t < x.start) t += 864e5; x.end = t; }
+    save(); render();
+  }
+});
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]");
+  if (!b || b.tagName === "INPUT") return;
+  const act = b.dataset.act, n = b.dataset.n, d = n ? D(n) : null;
+  if (act === "mode") { d.mode = b.dataset.v; save(); render(); }
+  else if (act === "type") { d.type = d.type === "PS4" ? "PS5" : "PS4"; save(); render(); }
+  else if (act === "alert") { d.alert = Number(b.dataset.v); d.alerted = false; save(); render(); }
+  else if (act === "addorder") {
+    const name = (d.nameDraft || "").trim() || "طلب";
+    const amt = parseFloat(d.amtDraft) || 0;
+    d.orders.push({ name, amount: amt });
+    d.nameDraft = "";
+    d.amtDraft = "";
+    save(); render();
+  }
+  else if (act === "delorder") { d.orders.splice(Number(b.dataset.i), 1); save(); render(); }
+  else if (act === "start") {
+    ensureAudio();
+    let ts = Date.now();
+    if (d.startInput) { ts = applyTime(ts, d.startInput); if (ts > Date.now()) ts -= 864e5; }
+    d.start = ts; d.startInput = ""; d.alerted = false; d.advAlerted = false; save(); render();
+  }
+  else if (act === "stop") {
+    if (!confirm("إيقاف جهاز " + n + " وحساب الفاتورة؟")) return;
+    S.log.push({ id: Date.now() + "-" + n, n: Number(n), type: d.type, mode: d.mode, rate: rate(n, d.mode), start: d.start, end: Date.now(), orders: d.orders, advance: d.advance });
+    Object.assign(d, { start: null, orders: [], advance: 0, nameDraft: "", amtDraft: "", startInput: "", alerted: false, advAlerted: false });
+    save(); render();
+  }
+  else if (act === "dellog") { if (confirm("مسح الجلسة دي من السجل؟")) { S.log = S.log.filter(l => l.id !== b.dataset.id); save(); render(); } }
+  else if (act === "addextra") {
+    const amt = parseFloat(document.getElementById("exAmt").value);
+    if (isNaN(amt)) return;
+    S.extras.push({ name: document.getElementById("exName").value.trim(), amount: amt });
+    document.getElementById("exName").value = "";
+    document.getElementById("exAmt").value = "";
+    save(); render();
+  }
+  else if (act === "delextra") { S.extras.splice(Number(b.dataset.i), 1); save(); render(); }
+  else if (act === "resetday") {
+    if (confirm("مسح السجل والمبالغ المنفصلة وبدء يوم جديد؟ (الأجهزة الشغالة مش هتتأثر)")) { S.log = []; S.extras = []; save(); render(); }
+  }
+});
+
+// تحديث الوقت فور الرجوع للتطبيق على الموبايل
+window.addEventListener("pageshow", render);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    render();
+  }
+});
+
+render();
+if (storageWarning) showStorageWarning();
+setInterval(tick, 1000);
+</script>
+
+<style>
+#aiFab{position:fixed;left:16px;bottom:18px;z-index:1000;border:0;border-radius:999px;background:#3ecfb2;color:#06231d;font-weight:800;padding:13px 17px;box-shadow:0 5px 24px #0008;font-size:15px}
+#aiPanel{display:none;position:fixed;z-index:1001;left:12px;right:12px;bottom:76px;max-width:610px;margin:auto;background:#111b2e;border:1px solid #3ecfb2;border-radius:18px;padding:13px;box-shadow:0 10px 40px #000b}
+#aiPanel.open{display:block}#aiHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}#aiClose{background:transparent;color:#eef2f7;border:1px solid #26344d;border-radius:8px;padding:5px 10px}
+#aiMessages{height: min(42vh,340px);overflow:auto;background:#0a111f;border-radius:12px;padding:10px;margin-bottom:9px;white-space:pre-wrap;line-height:1.6;font-size:14px}
+.aiMsg{margin:0 0 10px}.aiUser{color:#3ecfb2}.aiBot{color:#eef2f7}.aiErr{color:#f87171}
+#aiForm{display:flex;gap:7px}#aiInput{min-width:0;flex:1}#aiSend{border:0;border-radius:10px;background:#3ecfb2;color:#06231d;font-weight:800;padding:0 15px}#aiHint{font-size:11px;color:#8a9ab3;margin-top:7px}
+</style>
+<button id="aiFab" type="button">🤖 المساعد الذكي</button>
+<section id="aiPanel" aria-label="المساعد الذكي">
+  <div id="aiHead"><strong>🤖 مساعد عداد البلايستيشن</strong><button id="aiClose" type="button">إغلاق</button></div>
+  <div id="aiMessages" aria-live="polite"><div class="aiMsg aiBot">أهلاً! اسألني عن إيرادات اليوم أو الأجهزة الشغالة أو سجل الجلسات.</div></div>
+  <form id="aiForm"><input id="aiInput" maxlength="2000" autocomplete="off" placeholder="اكتب سؤالك هنا..." required><button id="aiSend" type="submit">إرسال</button></form>
+  <div id="aiHint">المساعد يقرأ ملخص البيانات فقط ولا يغيّر جلساتك أو يمسحها.</div>
+</section>
+<script>
+// بعد نشر الخادم على Render، استبدل الرابط التالي بعنوان خدمتك مع /api/chat.
+const AI_API_URL = "https://YOUR-SERVICE.onrender.com/api/chat";
+(function setupAIAssistant(){
+  const panel=document.getElementById('aiPanel'), fab=document.getElementById('aiFab'), close=document.getElementById('aiClose');
+  const form=document.getElementById('aiForm'), input=document.getElementById('aiInput'), messages=document.getElementById('aiMessages'), send=document.getElementById('aiSend');
+  const history=[];
+  fab.addEventListener('click',()=>{panel.classList.add('open');input.focus();});
+  close.addEventListener('click',()=>panel.classList.remove('open'));
+  function addMessage(text,kind){const el=document.createElement('div');el.className='aiMsg '+kind;el.textContent=text;messages.appendChild(el);messages.scrollTop=messages.scrollHeight;return el;}
+  function getCounterContext(){
+    const now=Date.now();
+    const devices=[];
+    for(let n=1;n<=N;n++){
+      const d=D(n); if(!d.start) continue;
+      const c=calc(n,now-d.start);
+      devices.push({device:n,type:d.type,mode:d.mode,startedAt:new Date(d.start).toISOString(),elapsedMinutes:Math.floor((now-d.start)/60000),currentTimeCost:c.time,ordersTotal:c.orders,estimatedTotal:c.total,advance:Number(d.advance)||0});
+    }
+    const sessions=(S.log||[]).slice(-100).map(e=>({device:e.n,type:e.type,mode:e.mode,start:new Date(e.start).toISOString(),end:new Date(e.end).toISOString(),rate:e.rate,total:logTotal(e),ordersTotal:sum(e.orders||[])}));
+    const completedTotal=(S.log||[]).reduce((a,e)=>a+logTotal(e),0);
+    const extrasTotal=sum(S.extras||[]);
+    const liveTotal=devices.reduce((a,d)=>a+d.estimatedTotal,0);
+    return {currency:'EGP',capturedAt:new Date(now).toISOString(),runningDevices:devices.length,deviceCount:N,liveEstimatedTotal:liveTotal,completedSessionsCount:(S.log||[]).length,completedSessionsTotal:completedTotal,extras:S.extras||[],extrasTotal,dayTotal:completedTotal+extrasTotal+liveTotal,runningDevicesDetails:devices,recentCompletedSessions:sessions};
+  }
+  form.addEventListener('submit',async ev=>{
+    ev.preventDefault(); const question=input.value.trim(); if(!question)return;
+    if(AI_API_URL.includes('YOUR-SERVICE')){addMessage('لسه محتاجين ننشر الخادم على Render ونحط رابطه هنا. بيانات العداد محفوظة كما هي.','aiErr');return;}
+    addMessage('أنت: '+question,'aiUser');input.value='';send.disabled=true;send.textContent='...';
+    const pending=addMessage('جاري التفكير...','aiBot');
+    try{
+      const response=await fetch(AI_API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:question,context:getCounterContext(),history})});
+      const data=await response.json(); if(!response.ok)throw new Error(data.error||'تعذر الاتصال بالخادم');
+      pending.textContent='المساعد: '+data.answer;history.push({role:'user',content:question},{role:'assistant',content:data.answer});
+      if(history.length>12)history.splice(0,history.length-12);
+    }catch(err){pending.className='aiMsg aiErr';pending.textContent='تعذر الحصول على رد: '+(err.message||'خطأ في الاتصال');}
+    finally{send.disabled=false;send.textContent='إرسال';messages.scrollTop=messages.scrollHeight;}
+  });
+})();
+</script>
+
+</body>
+</html>
